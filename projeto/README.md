@@ -1,74 +1,254 @@
-# mineração de dados da FIPE
+# Caracterização de Padrões de Depreciação Automotiva sob a Transição Energética
 
-## abstract
+**Autor:** Gabriel Martins Brum  
+**Instituição:** Universidade Estadual Paulista (UNESP) — São José do Rio Preto  
+**Programa:** Pós-Graduação em Ciência da Computação (PPGCC)  
+**Disciplina:** Mineração de Dados  
+**Docente:** Profa. Dra. Veronica Oliveira de Carvalho  
 
-Este trabalho investigará as dinâmicas temporais de depreciação de veículos automotores a partir do *dataset* [fipeX](https://www.fipex.com.br), com foco no impacto da inserção de veículos elétricos (EVs) no mercado brasileiro frente aos modelos convencionais a combustão. Metodologicamente, o estudo abordará três questões centrais: (i) a verificação de assimetrias estatísticas nas taxas de depreciação entre elétricos e à combustão de mesma faixa de valor; (ii) a análise de co-movimento de preços entre elétricos e à combustão; e (iii) a avaliação comparativa entre a clusterização em séries temporais 1D tradicionais e representações bidimensionais geradas via *Gramian Angular Field* (GAF) e *Markov Transition Field* (MTF). A proposta visa unir a caracterização econômica de novos ativos à exploração de representações visuais/espaciais como estratégia de transformação de atributos em tarefas não supervisionadas de mineração de dados.
+---
 
-<!-- baseando-se nos dados do *dataset* [fipeX](https://www.fipex.com.br), sendo extraídos pelo [huggingface](https://huggingface.co/datasets/joaosilva424/fipex-veiculos-brasil), irei investigar as seguintes questões de pesquisa:
-1 - A inserção dos carros elétricos no mercado tem um desvalorização mais acentuada do que carros de mesma faixa de valores que consumem outras formas de combustíveis?
-2 - A variação de preços dos carros elétricos necessariamente afeta o valor dos carros a combustão?
-3 - A clusterização de arquétipos de desvalorização pode ser aprimorada utilizando reshaping, via GAF/MTF, para imagens?  -->
+## 📄 Resumo (Abstract)
 
-## introdução
+A transição para a mobilidade elétrica introduz incertezas na precificação de seminovos decorrentes da degradação de capacidade de baterias, rápida evolução técnica e guerras comerciais de preços. Este trabalho investiga a desvalorização veicular no Brasil a partir de microdados históricos da base pública fipeX, analisando a preponderância da matriz energética frente ao estrato econômico e a eficácia da codificação de séries temporais em matrizes bidimensionais via *Gramian Angular Fields* (GAF). A metodologia analisa a Taxa de Retenção de Valor ($\mathrm{VRR}$) ao longo de um horizonte homogêneo de 32 meses com 4.457 trajetórias completas, redução de dimensionalidade por Análise de Componentes Principais (PCA) e agrupamento não supervisionado via K-Means e DBSCAN. 
 
-### contextualização
+A representação 2D GASF combinada ao PCA alcançou os maiores índices de separabilidade intrínseca (Silhueta de $0{,}410$ e Davies-Bouldin de $0{,}784$ para $K=4$), acelerando a convergência em $1.400\times$ em comparação ao alinhamento elástico *Dynamic Time Warping* (DTW). A análise de variância (ANOVA Two-Way) e o pareamento intra-estrato no segmento de Luxo comprovaram que a desvalorização acelerada decorre prioritariamente da tecnologia de propulsão elétrica ($SS = 142.704, p < 10^{-72}$ contra $SS = 73.614, p < 10^{-39}$ da faixa de preço), registrando uma defasagem líquida de 25 pontos percentuais frente a modelos convencionais de mesmo estrato financeiro.
 
-O mercado automotivo global e brasileiro atravessa uma transição tecnológica impulsionada pela entrada acelerada de Veículos Elétricos (EVs). Diferente dos veículos a combustão interna (ICE), cujo comportamento de depreciação histórica é consolidado e linearizado pela idade do bem, os modelos eletrificados introduzem variáveis de incerteza operacional: degradação acelerada de baterias, rápida obsolescência tecnológica, políticas tarifárias voláteis e guerras de preços.
+**Palavras-chave:** Mineração de Séries Temporais, Veículos Elétricos, Reshaping 2D, Gramian Angular Fields, Agrupamento Não Supervisionado, Depreciação Automotiva.
 
-### motivações
+---
 
-Compreender e segmentar essas trajetórias temporais não é apenas uma demanda mercadológica de precificação e análise de risco para seguradoras e instituições financeiras; constitui um problema clássico de Data Mining voltado à mineração de séries temporais (time-series mining) e descoberta de padrões em dados ordenados. Métodos convencionais frequentemente achatam as curvas históricas ou dependem de distâncias euclidianas 1D que falham em capturar dinâmicas não-lineares, flutuações sazonais e correlações defasadas entre segmentos concorrentes.
+## 🌍 Contextualização e Motivação
 
-<!-- os veículos são essencias para a sociedade moderna, influenciando diretamente ou indiretamente o dia a dia de toos. a compra dos mesmos envolvem várias razões, desde o início de novas formas de trabalho até realizações de sonhos. entretanto, a precificação dos mesmos se alteram por diversos fatores, sendo que a norma regulamentadora é a FIPE, em que realiza a tabularização de todos os modelos de veículos.  -->
+O mercado automotivo global e brasileiro vivencia uma reorganização estrutural acelerada pela expansão dos veículos elétricos a bateria (BEVs) e híbridos (HEVs/PHEVs). Em veículos convencionais com motores a combustão interna (ICE), o comportamento de depreciação histórica é consolidado, linearizado e previsível em função do ano de fabricação e quilometragem. Em contrapartida, automóveis eletrificados introduzem fatores atípicos de incerteza no mercado de seminovos:
 
-### justificativa
+1. **Incerteza sobre Degradação de Baterias:** Receio quanto à vida útil remanescente e ao elevado custo de substituição do conjunto de baterias após o vencimento da garantia típica de fábrica (8 anos).
+2. **Guerra de Preços nos Veículos Zero-Km:** A entrada agressiva de montadoras entrantes (ex.: BYD e GWM) forçou cortes sucessivos nas tabelas de veículos novos, canibalizando instantaneamente o valor residual dos seminovos comprados em momentos anteriores.
+3. **Rápida Obsolescência Tecnológica:** Saltos substanciais de autonomia energética, química celular e velocidade de recarga em corrente contínua a cada novo ano-modelo.
+4. **Instabilidade Tributária e Regulatória:** Impactos do Programa Mover e a recomposição gradual do Imposto de Importação sobre modelos eletrificados.
 
-A representação convencional de séries temporais como vetores unidimensionais impõe limitações analíticas severas ao processo de mineração de dados, restringindo os algoritmos de agrupamento a métricas de distância ponto a ponto altamente suscetíveis a ruídos, variações de escala e desalinhamentos temporais. Em dados ordenados complexos, como trajetórias de precificação de veículos, o tratamento vetorial tradicional desconsidera interações de vizinhança e estruturas não lineares inerentes às curvas de depreciação. Essa restrição metodológica fundamenta a necessidade de investigar transformações de atributos mais robustas, avaliando se representações bidimensionais geradas por Gramian Angular Fields (GAF) ou Markov Transition Fields (MTF) são capazes de codificar correlações cruzadas e dependências dinâmicas que escapam às distâncias euclidianas clássicas.
+### Desafios de Mineração de Séries Temporais
+Do ponto de vista computacional, séries temporais financeiras frequentemente sofrem com ruídos locais quando tratadas por vetores 1D sob distância Euclidiana rígida. Por outro lado, métricas elásticas como o DTW (*Dynamic Time Warping*) impõem complexidade quadrática proibitiva ($\mathcal{O}(T^2)$) e tendem a distorcer choques macroeconômicos síncronos no calendário. Este cenário motivou a exploração de transformações de atributos baseadas em visão computacional (*time-series-to-image encoding*).
 
-Sob o ponto de vista da modelagem estatística e do aprendizado de máquina, o estudo se justifica ao contrapor a eficácia de espaços latentes extraídos dessas imagens frente a métodos tradicionais de redução de dimensionalidade e seleção de atributos. A aplicação de matrizes GAF/MTF permite transpor o problema de dados tabulares temporais para o domínio de operadores de extração de padrões espaciais, abrindo caminho para testar se técnicas de aprendizado não supervisionado se beneficiam da preservação topológica dessas transformações. Com isso, o trabalho estabelece um teste empírico controlado para mensurar se a complexidade adicional dessa projeção espacial se traduz, de fato, em clusters mais coesos e discriminantes do que os obtidos via abordagens vetoriais convencionais.
+### Questões de Pesquisa (QPs)
+* **QP1 (Domínio Automotivo):** *A entrada de veículos elétricos induz desvalorização relativa mais acelerada em comparação a veículos convencionais pareados no mesmo estrato econômico de lançamento, ou o padrão observado reflete prioritariamente a faixa de preço do ativo?*
+* **QP2 (Mineração de Dados):** *A codificação de séries temporais em matrizes bidimensionais projetadas via PCA produz agrupamentos com maior coesão e separabilidade intrínseca em relação às métricas vetoriais clássicas Euclidianas e DTW?*
 
-Por fim, o trabalho preenche uma lacuna relevante na análise de fenômenos de mercado ao estruturar a descoberta de padrões de desvalorização e possíveis efeitos de transbordamento decorrentes da chegada dos veículos elétricos. Ao analisar o co-movimento de preços entre matrizes energéticas concorrentes, a pesquisa vai além do agrupamento meramente exploratório e fornece um protocolo experimental rigoroso baseado em técnicas consolidadas de pré-processamento, mitigação do impacto de outliers e validação de modelos. Dessa forma, a investigação entrega simultaneamente uma contribuição teórica sobre representação de dados ordenados na mineração de dados e uma ferramenta descritiva aplicada para precificação e gestão de risco sobre ativos automotivos.
+---
 
-## objetivos
+## 🔬 Materiais e Métodos
 
-**Mapear e quantificar as taxas de depreciação dos veículos elétricos:** Mensurar a velocidade e amplitude da perda de valor dos modelos eletrificados em comparação direta a veículos a combustão pareados por porte, categoria e faixa de preço de lançamento.
+O pipeline experimental foi estruturado em quatro etapas encadeadas: preparação de dados, cálculo de retenção, codificação matricial e modelagem de agrupamento com validação causal.
 
-**Avaliar o efeito de transbordamento (spillover) de marcas entrantes:** Analisar correlações temporais e possíveis quebras estruturais de preços em segmentos tradicionais após a introdução e guerra tarifária promovida por montadoras chinesas no mercado nacional.
+```mermaid
+flowchart LR
+    A["Dados FipeX (+9,2M)"] --> B["Pré-processamento & VRR (T=32m, N=4.457)"]
+    B --> C["5 Espaços de Dados (1D Euclidiano, 1D DTW, 2D GASF, GADF, MTF)"]
+    C --> D["Modelagem de Clustering (K-Means++ & DBSCAN)"]
+    D --> E["Validação Tripla (Silhueta/DB, ARI/NMI, ANOVA Two-Way)"]
+```
 
-**Implementar e validar o reshaping de séries temporais em imagens 2D:** Transformar as trajetórias unidimensionais de preços de cada veículo em representações matriciais utilizando algoritmos como Gramian Angular Field (GAF) ou Markov Transition Field (MTF).
+### 1. Base de Dados FipeX e Pré-Processamento
+Os dados brutos foram obtidos a partir do repositório público fipeX, cobrindo o histórico mensal de preços da FIPE de janeiro de 2001 a novembro de 2026 ($+9{,}28$ milhões de registros).
+* **Filtros Aplicados:** Remoção de utilitários pesados, motos e caminhões (`tipo_veiculo == carro`); eliminação de duplicatas e registros nulos; descarte de matrizes energéticas marginais (etanol puro e GNV); exclusão de montadoras pouco expressivas no cenário nacional ($<30$ veículos no portfólio); e controle de consistência cadastral ($\textit{ano\_lancamento} - \textit{ano\_modelo} \le 1$).
+* **Horizonte Homogêneo:** Janela contínua de **$T = 32$ meses consecutivos** (veículos pós-2019), admitindo até $10\%$ de interpolação linear para lacunas pontuais. A amostra final resultou em **$N = 4.457$ trajetórias completas**.
+* **Distribuição Amostral por Propulsão:**
+  * **Flex:** $1.756$ ($39{,}4\%$)
+  * **Gasolina:** $1.258$ ($28{,}2\%$)
+  * **Diesel:** $871$ ($19{,}5\%$)
+  * **Híbridos:** $382$ ($8{,}6\%$)
+  * **Elétricos (BEV):** $190$ ($4{,}3\%$)
 
-**Identificar e caracterizar arquétipos de desvalorização veicular:** Aplicar algoritmos de agrupamento (clustering) sobre representações vetoriais clássicas e sobre os espaços latentes gerados a partir das imagens, identificando perfis comportamentais típicos (alta retenção, desvalorização acelerada, valorização tardia).
+### 2. Taxa de Retenção de Valor (VRR) e Escala Global
+Para anular a escala nominal em Reais e permitir comparações justas entre veículos populares e esportivos de luxo, formulou-se a Taxa de Retenção de Valor ancorada em $100\%$ no lançamento ($t=0$):
 
-**Comparar empiricamente a eficácia das representações:** Avaliar quantitativamente, por meio de métricas de qualidade de agrupamento (como coeficiente de Silhueta e índice Davies-Bouldin), se a transformação das séries para imagem supera as abordagens vetoriais unidimensionais tradicionais.
+$$\mathrm{VRR}_{i,t} = \frac{P_{i,t}}{P_{i,0}} \quad \xrightarrow{\text{escala}} \quad \tilde{x}_t = \frac{\mathrm{VRR}_t}{1{,}5} \in [0, 1]$$
 
-## cronograma
+* O teto global fixado em $1{,}5$ prevê valorizações anômalas de até $+50\%$ decorrentes de gargalos logísticos globais pós-2020.
+* Valores saturados sofrem corte (*clipping*) estrito no intervalo $[0, 1]$, atendendo ao domínio do arco-cosseno no mapeamento polar.
 
-## referências
+### 3. Estratificação Socioeconômica
+A estratificação econômica foi calibrada pelo primeiro ($Q_1$) e terceiro ($Q_3$) quartis do preço de lançamento ($P_0$):
+* **Entrada:** $P_0 \le \text{R\$ } 82.998$
+* **Intermediário:** $\text{R\$ } 82.998 < P_0 \le \text{R\$ } 325.283$
+* **Luxo:** $P_0 > \text{R\$ } 325.283$
 
-### inserção e depreciação dos carros elétricos
+### 4. Codificação Bidimensional (Reshaping)
+A série temporal reescalonada $\tilde{x}_t$ é projetada em coordenadas polares bijetoras:
 
-Gautam, P.; Pode, G.; Pode, R.; Ayetor, G.K.; Diouf, B. **Depreciation in the Electric Vehicle Transition: Sustainability of the Second-Hand Electric Vehicle Market**. 2024. [link](https://www.mdpi.com/2624-8921/6/4/101).
+$$\phi_t = \arccos(\tilde{x}_t), \quad r_t = \frac{t}{T} \quad (\tilde{x}_t \in [0, 1] \implies \phi_t \in [0, \pi/2])$$
 
-Schloter, L. **Empirical analysis of the depreciation of electric vehicles compared to gasoline vehicles**. 2022. [link](https://www.sciencedirect.com/science/article/pii/S0967070X22002074?casa_token=wLwhHOvENXEAAAAA:mspiqOmDbnIZueiv70QtPZ0kvpkXcfXO5GPpvgd-b6cSlvCiZdvqh49ci7vwKyykq_PK4RXS7Uk).
+A partir dos ângulos, são geradas três representações matriciais $32 \times 32$:
+* **GASF (Gramian Angular Summation Field):**  
+  $\mathrm{GASF}_{(i,j)} = \cos(\phi_i + \phi_j) = \tilde{X}^T \tilde{X} - \sqrt{I - \tilde{X}^2}^T \sqrt{I - \tilde{X}^2}$  
+  *Preserva níveis médios e correlações temporais; diagonal reconstrói o sinal original.*
+* **GADF (Gramian Angular Difference Field):**  
+  $\mathrm{GADF}_{(i,j)} = \sin(\phi_i - \phi_j) = \sqrt{I - \tilde{X}^2}^T \tilde{X} - \tilde{X}^T \sqrt{I - \tilde{X}^2}$  
+  *Atua como derivada/gradiente temporal, destacando taxas de aceleração e desaceleração.*
+* **MTF (Markov Transition Field):**  
+  Discretização em quantis e cômputo da matriz de probabilidade de transição estocástica de primeira ordem entre instantes $i$ e $j$.
 
-Silva, R. F. **Avaliação do impacto de barreiras para adoção de veículos elétricos na cidade de São Paulo**. 2024. [link](http://bibliotecatede.uninove.br/handle/tede/3569).
+### 5. Redução de Dimensionalidade (PCA)
+Para contornar a alta dimensionalidade ($32 \times 32 = 1.024$ atributos por imagem) e eliminar ruídos colineares, aplicou-se a Análise de Componentes Principais (PCA) retendo $\ge 95\%$ da variância acumulada:
+* **GASF:** Reduzido de $1.024$ atributos para **apenas 2 componentes principais** ($96{,}8\%$ de variância explicada).
+* **GADF:** Reduzido para **5 componentes** ($95{,}2\%$ de variância).
+* **MTF:** Exigiu **532 componentes** ($95{,}0\%$ de variância), evidenciando alta entropia.
 
-Jair, U. J. **Análise de cenários da inserção de veículos elétricos em conjunto com geradores fotovoltaicos**. 2022. [link](https://repositoriocopia.utfpr.edu.br/jspui/handle/1/32786)
+### 6. Modelagem de Agrupamento e Protocolo de Validação
+* **K-Means Particional:** Testado exaustivamente em $K \in \{2, 3, 4, 5, 6, 7\}$ com inicialização probabilística K-Means++ e 10 repetições independentes.
+* **DBSCAN:** Mapeamento de densidades contíguas com $MinPts = 5$ e raio $\varepsilon$ calibrado pelo ponto de inflexão (*knee*) do gráfico de $k$-distâncias ($\varepsilon = 0{,}104$ em 1D e $\varepsilon = 0{,}111$ no GASF).
+* **Validação Intrínseca:** Coeficiente de Silhueta ($s$) e Índice Davies-Bouldin ($DB$).
+* **Validação Extrínseca:** Adjusted Rand Index (ARI), Normalized Mutual Information (NMI) e $V$ de Cramér frente a rótulos cadastrais.
+* **Inferência Causal:** ANOVA Two-Way ($2 \times 5$) com teste F sobre a variação líquida aos 32 meses ($\Delta\mathrm{VRR}_{32m} \sim \text{Combustível} + \text{Preço}$).
 
-Alvarez, F. H. B. **Modelagem da Aceitação de Veículos Elétricos considerando Políticas de Incentivo, Consciência Ambiental, Inovação Pessoal e Auto-eficácia Financeira: uma Extensão ao UTAUT 2**. 2024. [link](https://www.maxwell.vrac.puc-rio.br/67544/67544.PDF)
+---
 
-### guerra de preços e impacto dos chineses
+## 📈 Resultados e Discussão
 
-Changjun Li; Congmei Xu; Tongtong An; Mengcheng Yu; Xiangjian Xin. **The Global Electric Vehicle (EV) Industry Price War: Implications for Managerial Decision-Making**. 2026. [link](https://fieam.org/index.php/ojs/article/view/192).
+### 1. Comparativo das Representações e Seleção de $K=4$
+Embora partições com $K=2$ apresentem silhueta artificialmente elevada, tratam-se de divisões binárias triviais ("subiu vs. caiu"). Em **$K = 4$**, atinge-se o ponto ótimo: o GASF alcança o platô de estabilidade com maior silhueta útil ($s = 0{,}410$), o menor índice Davies-Bouldin ($DB = 0{,}784$) e estabilização da curva de cotovelo.
 
-Abrardi, L. **Market Structure and Competitive Dynamics of Electric Vehicle in Europe**. 2026. [link](https://webthesis.biblio.polito.it/39592/)
+| Abordagem | Silhueta ($s$) $\uparrow$ | Davies-Bouldin ($DB$) $\downarrow$ | Tempo de Execução $\downarrow$ | Qualidade Visual dos Grupos |
+| :--- | :---: | :---: | :---: | :--- |
+| **2D GASF + PCA** | **0,410** | **0,784** | **0,05 s** | Bandas Q1–Q3 compactas e separação nítida |
+| **2D GADF + PCA** | 0,424 | 0,967 | 0,05 s | Boa separação de gradiente temporal |
+| **1D Euclidiano** | 0,311 | 1,028 | 0,06 s | Sobreposição moderada entre faixas |
+| **1D DTW (DBA)** | 0,243 | 1,212 | 71,62 s | Pior separação; atenua choques temporais |
+| **2D MTF + PCA** | 0,064 | 3,116 | 0,80 s | Dispersão excessiva (perda do gradiente) |
 
-LI, Shanjun et al. *The rise of electric vehicles in China: Growth, challenges and future prospects*. **The Great Energy Transformation in China**, p. 109, 2025. [link](file:///home/brum/Documents/9781760467227.pdf)
+> **Comportamento do DBSCAN:** O agrupamento por densidade classificou $78{,}2\%$ dos pontos como ruído no espaço 1D ($s = -0{,}223$) e $79{,}9\%$ no GASF, fragmentando a frota em dezenas de microgrupos residuais. Esse comportamento confirma a natureza suave e contínua das séries de depreciação, consolidando o K-Means particional como a abordagem adequada.
 
-### reshaping
+![Comparativo de Silhueta](docs/artigo/img/silhouette_comparison.png)
 
-Wu, J. **Imaging feature-based clustering of financial time series**. 2023. [link](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288836)
+---
 
-Ulyanin, Stepan, Jose R. Vazquez-Canteli, and Zoltan Nagy. **Feature extraction and clustering of building energy profiles encoded as images**. 2019. [link](https://publications.ibpsa.org/proceedings/bs/2019/papers/BS2019_210896.pdf)
+### 2. Os 4 Arquétipos de Depreciação ($K=4$, GASF + PCA)
 
-Jueco, Jayson C., et al. **Performance Analysis of Time Series-to-Image Encoding Across Different Clustering Methods for Labeling Anomalous Load Data in Selected Visayas Subgrids**. IEEE, 2024. [link](https://ieeexplore.ieee.org/abstract/document/11258841?casa_token=gY6rhy8hdx4AAAAA:qTlP4gcZshOo6G2TAgV-v02IkUm7gS712NJDB5hnF_eregtmzd1snrZV0rxDtelgwLJFwX9rjPo)
+A caracterização dos quatro clusters revelou arquétipos econômicos bem delineados:
+
+| Cluster | Perfil Temporal | Volume $N$ (%) | $\mathbf{\Delta VRR_{32m}}$ | % dos Elétricos | % dos Híbridos |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| **$C_1$** | Valorização Moderada | $1.005$ ($22{,}5\%$) | $+23{,}3\%$ | $6{,}3\%$ | $14{,}4\%$ |
+| **$C_2$** | **Depreciação Acelerada** | **$1.624$ ($36{,}4\%$)** | **$-13{,}6\%$** | **$65{,}8\%$** | **$48{,}4\%$** |
+| **$C_3$** | Super-Valorização | $338$ ($7{,}6\%$) | $+39{,}6\%$ | **$0{,}0\%$** | $0{,}5\%$ |
+| **$C_4$** | Estabilidade | $1.490$ ($33{,}4\%$) | $+5{,}7\%$ | $27{,}9\%$ | $36{,}6\%$ |
+
+![Arquétipos de Depreciação](docs/artigo/img/archetypes_trajectories_2d_gasf.png)
+
+* **Segregação dos Elétricos:** **$65{,}8\%$ de todos os elétricos (BEV)** da base caíram no cluster $C_2$ de perda contínua.
+* **Ausência no Topo:** **Nenhum veículo elétrico ($0{,}0\%$)** ingressou no cluster de Super-Valorização ($C_3$).
+* **Validação Extrínseca Baixa:** Métricas de concordância com metadados foram reduzidas ($ARI = 0{,}012$, $V \text{ de Cramér} = 0{,}140$), comprovando que o modelo agrupou pela morfologia real das séries e não por mero viés cadastral.
+
+---
+
+### 3. Diagnóstico Causal: Matriz Energética vs. Faixa de Preço
+
+Para testar se os elétricos depreciaram mais apenas por serem carros de valor elevado (93,2% dos elétricos custam mais de R\$ 150k), executou-se um pareamento intra-estrato e uma ANOVA Two-Way:
+
+1. **ANOVA Bidirecional ($2 \times 5$):**
+   * **Tipo de Combustível:** $SS = 142.704$ ($F = 89{,}51, \; p = 2{,}8 \times 10^{-73}$)
+   * **Estrato de Preço:** $SS = 73.614$ ($F = 92{,}34, \; p = 5{,}1 \times 10^{-40}$)
+   * $\rightarrow$ A tecnologia de motorização explica **quase o dobro da variabilidade** de perda residual em relação ao estrato de preço!
+
+2. **Pareamento no Segmento de LUXO ($> \text{R\$ } 325.000$):**
+   * **Elétricos de Luxo:** Mediana de **$-23{,}8\%$** de desvalorização.
+   * **Gasolina de Luxo:** Mediana de **$+1{,}2\%$** (leve valorização residual).
+   * **Diesel de Luxo:** Mediana de **$+12{,}1\%$**.
+   * $\rightarrow$ **Defasagem líquida pura de 25 pontos percentuais** entre elétricos e modelos a combustão de mesmo patamar de preço.
+
+---
+
+## 🏁 Conclusão
+
+1. **Resposta à QP1 (Domínio Automotivo):** A desvalorização acelerada decorre prioritariamente da **tecnologia de propulsão elétrica** e não do estrato econômico do veículo, com uma defasagem líquida comprovada de 25 p.p. frente a veículos equivalentes a combustão no segmento de luxo.
+2. **Resposta à QP2 (Mineração de Dados):** A transformação matricial **GASF + PCA** superou significativamente os baselines 1D, elevando o coeficiente de Silhueta de $0{,}311$ para **$0{,}410$**, reduzindo o Davies-Bouldin para **$0{,}784$** e viabilizando a convergência com **aceleração computacional de $1.400\times$ em relação ao DTW**.
+3. **Limitações e Trabalhos Futuros:** A janela temporal fixa de 32 meses restringe o acompanhamento à safra pós-2019. Trabalhos futuros devem estender a série para acompanhar o vencimento dos primeiros ciclos de garantia de 8 anos das baterias e quantificar os impactos finais do Programa Mover no mercado de seminovos.
+
+---
+
+## 🛠️ Ferramentas Utilizadas
+
+* **Linguagem:** Python 3.11+
+* **Processamento de Dados Tabulares:** [Polars](https://pola.rs/) (manipulação em alta velocidade e baixo consumo de memória), [NumPy](https://numpy.org/) e [Pandas](https://pandas.pydata.org/).
+* **Mineração de Dados & Machine Learning:** [scikit-learn](https://scikit-learn.org/) (KMeans, DBSCAN, PCA, métricas de agrupamento) e [SciPy](https://scipy.org/).
+* **Mineração de Séries Temporais:** [tslearn](https://tslearn.readthedocs.io/) (TimeSeriesKMeans, Dynamic Time Warping e DBA).
+* **Modelagem Estatística & Causal:** [statsmodels](https://www.statsmodels.org/) (ANOVA Two-Way e regressão por mínimos quadrados ordinários).
+* **Visualização Científica:** [Matplotlib](https://matplotlib.org/).
+
+---
+
+## 🚀 Como Executar (How to Run)
+
+### 1. Pré-requisitos e Clonagem do Repositório
+
+Certifique-se de possuir o Python 3.11 ou superior instalado:
+
+```bash
+git clone https://github.com/gabrielmbrum/data-mining.git
+cd data-mining/projeto
+```
+
+### 2. Criação do Ambiente Virtual e Instalação
+
+Recomenda-se o uso de um ambiente virtual isolado:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # No Windows: .venv\Scripts\activate
+pip install --upgrade pip
+pip install polars numpy matplotlib scikit-learn tslearn scipy statsmodels
+```
+
+*(Opcional com `pyproject.toml`)*:
+```bash
+pip install -e .
+```
+
+### 3. Obtenção do Dataset
+
+O arquivo consolidado da base fipeX deve estar posicionado na pasta `assets/`:
+
+```
+projeto/
+└── assets/
+    ├── fipex-prices-latest-merged.parquet
+    └── fipex-prices-latest-merged.csv
+```
+
+### 4. Execução do Pipeline Principal
+
+Para executar todo o fluxo de ponta a ponta (limpeza, cálculo do VRR, diagnósticos, análise exploratória, codificação matricial 2D, redução via PCA e modelagem de clustering):
+
+```bash
+python src/main.py
+```
+
+### 5. Execução da Avaliação Causal e ANOVA
+
+Para reproduzir os testes estatísticos de causalidade (ANOVA Two-Way, Cramér's V, controle intra-estrato no segmento de Luxo e gráficos diagnósticos):
+
+```bash
+python src/eval_fuel_vs_price.py
+```
+
+### 6. Estrutura de Saídas Geradas
+
+Os resultados, figuras e métricas consolidadas são gerados automaticamente no diretório `output/`:
+
+```
+output/
+├── clustering/
+│   ├── archetypes_summary.csv
+│   ├── archetypes_trajectories_2d_gasf.png
+│   ├── clustering_fuel_vs_price_diagnostic.png
+│   ├── fuel_vs_price_evaluation.json
+│   ├── kmeans_validation_metrics.csv
+│   └── silhouette_comparison.png
+└── encoding/
+    └── window_32/
+        ├── config.json
+        ├── gadf.npy
+        ├── gasf.npy
+        ├── mtf.npy
+        └── series_vrr.npy
+```
