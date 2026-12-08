@@ -1,0 +1,215 @@
+\providecolor{teal}{rgb}{0.0, 0.5, 0.5}
+\providecolor{indigo}{rgb}{0.29, 0.0, 0.51}
+
+\begin{landscape}
+\begin{figure}[!hbtp]
+    \centering
+    \resizebox{0.98\linewidth}{!}{%
+    \begin{tikzpicture}[
+        title_block/.style={
+            rectangle, rounded corners=4pt, inner sep=5pt, align=center,
+            font=\small\bfseries, draw=blue!70!black, fill=blue!12, line width=0.8pt
+        },
+        box_delimitador/.style={
+            rectangle, rounded corners=8pt, draw=black!60, fill=black!2, line width=0.8pt
+        },
+        sub_block/.style={
+            rectangle, rounded corners=4pt, inner sep=6pt, align=center,
+            draw=black!65, fill=white, line width=0.7pt, font=\footnotesize
+        },
+        space_1d/.style={
+            rectangle, rounded corners=4pt, inner sep=5pt, align=center,
+            draw=gray!80!black, fill=gray!10, line width=0.8pt, font=\footnotesize
+        },
+        space_2d/.style={
+            rectangle, rounded corners=4pt, inner sep=5pt, align=center,
+            draw=blue!80!black, fill=blue!12, line width=0.8pt, font=\footnotesize
+        },
+        model_block/.style={
+            rectangle, rounded corners=4pt, inner sep=6pt, align=center,
+            draw=blue!85!black, fill=blue!6, line width=0.8pt, font=\footnotesize
+        },
+        eval_block/.style={
+            rectangle, rounded corners=4pt, inner sep=6pt, align=center,
+            draw=teal!80!black, fill=teal!8, line width=0.8pt, font=\footnotesize
+        },
+        arrow/.style={
+            thick, ->, >={Stealth[length=2.5mm]}, draw=black!75
+        },
+        branch_arrow/.style={
+            thick, ->, >={Stealth[length=2.2mm]}, draw=blue!75!black
+        }
+    ]
+
+        % =========================================================================
+        % COLUNA 1: ENTRADA & SÉRIES VRR
+        % =========================================================================
+        \node (box1) [box_delimitador, minimum width=5.6cm, minimum height=13.6cm] at (0, 0) {};
+        \node (t1) [title_block, minimum width=5.2cm] at (box1.north) {1. Amostra e Séries VRR};
+
+        \node (b_fipe) [sub_block, text width=5.0cm] at (0, 4.4) {
+            \textbf{Base de Dados FipeX}\\
+            $9{,}28$ milhões de registros ($2001$--$2026$)\\
+            Filtros: automóveis de passeio $\ge 2019$\\
+            Remoção de utilitários, duplicatas e\\
+            inconsistências de cadastro
+        };
+
+        \node (b_coorte) [sub_block, text width=5.0cm] at (0, 1.8) {
+            \textbf{Amostra Homogênea ($T=32$ meses)}\\
+            $N = 4.457$ trajetórias completas\\
+            \textbf{Flex:} $1.756$ ($39{,}4\%$) \quad \textbf{Gasolina:} $1.258$ ($28{,}2\%$)\\
+            \textbf{Diesel:} $871$ ($19{,}5\%$) \quad \textbf{Híbridos:} $382$ ($8{,}6\%$)\\
+            \textbf{Elétricos (BEV):} $190$ ($4{,}3\%$)
+        };
+
+        \node (b_vrr) [sub_block, text width=5.0cm] at (0, -1.3) {
+            \textbf{Taxa de Retenção de Valor (VRR)}\\
+            $\mathrm{VRR}_{i,t} = P_{i,t} / P_{i,0}$ ($100\%$ no lançamento)\\
+            Escala global: $\tilde{x}_t = \mathrm{VRR}_t / 1{,}5 \in [0, 1]$\\
+            \textit{Clipping} em $150\%$ (preserva proporções)\\
+            Interpolação linear ($\le 10\%$ faltantes)
+        };
+
+        \node (b_estratos) [sub_block, text width=5.0cm] at (0, -4.6) {
+            \textbf{Estratos Econômicos de Preço ($P_0$)}\\
+            \textbf{Entrada:} $P_0 \le \text{R\$ } 83\text{k}$\\
+            \textbf{Intermediário:} $\text{R\$ } 83\text{k} < P_0 \le \text{R\$ } 325\text{k}$\\
+            \textbf{Luxo:} $P_0 > \text{R\$ } 325\text{k}$
+        };
+
+        \draw [arrow] (b_fipe.south) -- (b_coorte.north);
+        \draw [arrow] (b_coorte.south) -- (b_vrr.north);
+        \draw [arrow] (b_vrr.south) -- (b_estratos.north);
+
+        % =========================================================================
+        % COLUNA 2: MATRIZ DE ESPAÇOS EXPERIMENTAIS
+        % =========================================================================
+        \node (box2) [box_delimitador, minimum width=6.8cm, minimum height=13.6cm] at (6.8, 0) {};
+        \node (t2) [title_block, minimum width=6.4cm] at (box2.north) {2. Matriz de Espaços Comparados};
+
+        % Espaço 1: 1D Euclidiano
+        \node (sp1) [space_1d, text width=6.2cm] at (6.8, 4.8) {
+            \textbf{Espaço 1: 1D Euclidiano} (Baseline)\\
+            Vetores temporais brutos em $\mathbb{R}^{32}$\\
+            Alinhamento temporal rígido ponto a ponto ($t_i \leftrightarrow t_i$)
+        };
+
+        % Espaço 2: 1D DTW
+        \node (sp2) [space_1d, text width=6.2cm] at (6.8, 2.4) {
+            \textbf{Espaço 2: 1D Dynamic Time Warping}\\
+            Alinhamento elástico não linear de fases\\
+            Centróides médios calculados por DBA
+        };
+
+        % Espaço 3: 2D GASF
+        \node (sp3) [space_2d, text width=6.2cm] at (6.8, 0.0) {
+            \textbf{Espaço 3: 2D GASF + PCA ($95\%$)}\\
+            Soma cosseno $\cos(\phi_i + \phi_j)$ ($32 \times 32 = 1.024$ atrib.)\\
+            Redução para \textbf{2 componentes} ($96{,}8\%$ da variância)
+        };
+
+        % Espaço 4: 2D GADF
+        \node (sp4) [space_2d, text width=6.2cm] at (6.8, -2.4) {
+            \textbf{Espaço 4: 2D GADF + PCA ($95\%$)}\\
+            Diferença seno $\sin(\phi_i - \phi_j)$ (gradiente temporal)\\
+            Redução para \textbf{5 componentes} ($95{,}2\%$ da variância)
+        };
+
+        % Espaço 5: 2D MTF
+        \node (sp5) [space_2d, text width=6.2cm] at (6.8, -4.8) {
+            \textbf{Espaço 5: 2D MTF + PCA ($95\%$)}\\
+            Transição estocástica de Markov ($Q=8$ quantis)\\
+            Redução para \textbf{532 componentes} ($95{,}0\%$ variância)
+        };
+
+        % =========================================================================
+        % COLUNA 3: MODELAGEM DE AGRUPAMENTO
+        % =========================================================================
+        \node (box3) [box_delimitador, minimum width=6.2cm, minimum height=13.6cm] at (14.0, 0) {};
+        \node (t3) [title_block, minimum width=5.8cm] at (box3.north) {3. Modelagem de Clustering};
+
+        \node (b_kmeans) [model_block, text width=5.5cm] at (14.0, 2.0) {
+            \textbf{K-Means Particional}\\
+            \textbf{Aplicação transversal nos 5 espaços}\\
+            Grid Search: $K \in \{2, 3, 4, 5, 6, 7\}$\\
+            Inicialização probabilística \textbf{K-Means++}\\
+            $10$ repetições independentes por partição\\
+            Critério: Minimização da Soma dos\\
+            Erros Quadráticos: $\mathrm{SSE} = \sum \|x - m_k\|^2$
+        };
+
+        \node (b_dbscan) [model_block, text width=5.5cm] at (14.0, -3.2) {
+            \textbf{DBSCAN (Baseado em Densidade)}\\
+            Mapeamento de densidades contíguas\\
+            Hiperparâmetros: $MinPts = 5$\\
+            Raio $\varepsilon$ definido pelo ponto de inflexão (\textit{knee})\\
+            da curva de $k$-distâncias\\
+            Isolamento sistemático de ruídos e \textit{outliers}
+        };
+
+        % =========================================================================
+        % COLUNA 4: PROTOCOLO DE VALIDAÇÃO & TESTES
+        % =========================================================================
+        \node (box4) [box_delimitador, minimum width=6.8cm, minimum height=13.6cm] at (21.2, 0) {};
+        \node (t4) [title_block, minimum width=6.4cm] at (box4.north) {4. Protocolo de Validação e Testes};
+
+        \node (b_val_int) [eval_block, text width=6.1cm] at (21.2, 4.4) {
+            \textbf{Validação Intrínseca (Topológica)}\\
+            \textbf{Coeficiente de Silhueta ($s$):} coesão $a(i)$ vs. separação $b(i)$\\
+            \textbf{Índice Davies-Bouldin ($DB$):} razão de dispersão\\
+            Critério decisor da partição ótima ($K^* = 4$)\\
+            Verificação de aceleração computacional
+        };
+
+        \node (b_val_ext) [eval_block, text width=6.1cm] at (21.2, 0.4) {
+            \textbf{Validação Extrínseca (Concordância)}\\
+            Aderência a Combustível e Estrato de Preço:\\
+            \textbf{Adjusted Rand Index (ARI)}\\
+            \textbf{Normalized Mutual Information (NMI)}\\
+            \textbf{Coeficiente $V$ de Cramér} ($V \approx 0{,}14$ a $0{,}16$)\\
+            $\rightarrow$ Prova que os grupos refletem a dinâmica\\
+            temporal e não meras réplicas dos cadastros
+        };
+
+        \node (b_val_inf) [eval_block, text width=6.1cm] at (21.2, -4.0) {
+            \textbf{Inferência Causal e Diagnóstico de Mercado}\\
+            \textbf{ANOVA Two-Way ($2 \times 5$):}\\
+            $\Delta \mathrm{VRR}_{32m} \sim \text{Combustível} + \text{Faixa de Preço}$\\
+            Combustível: $SS = 142.704$ ($p < 10^{-73}$)\\
+            Preço de Lançamento: $SS = 73.614$ ($p < 10^{-40}$)\\
+            \textbf{Controle Intra-Estrato no Luxo:} gap de $25$ p.p.\\
+            Caracterização dos \textbf{4 Arquétipos Comportamentais}
+        };
+
+        % =========================================================================
+        % CONEXÕES ENTRE AS ETAPAS
+        % =========================================================================
+        % Da Coluna 1 para os 5 Espaços da Coluna 2
+        \draw [branch_arrow] (b_vrr.east) -- ++(0.4,0) |- (sp1.west);
+        \draw [branch_arrow] (b_vrr.east) -- ++(0.4,0) |- (sp2.west);
+        \draw [branch_arrow] (b_vrr.east) -- ++(0.4,0) |- (sp3.west);
+        \draw [branch_arrow] (b_vrr.east) -- ++(0.4,0) |- (sp4.west);
+        \draw [branch_arrow] (b_vrr.east) -- ++(0.4,0) |- (sp5.west);
+
+        % Dos 5 Espaços da Coluna 2 para a Coluna 3 (K-Means)
+        \draw [arrow] (sp1.east) -- ++(0.3,0) |- ([yshift=0.8cm]b_kmeans.west);
+        \draw [arrow] (sp2.east) -- ++(0.3,0) |- ([yshift=0.4cm]b_kmeans.west);
+        \draw [arrow] (sp3.east) -- ++(0.3,0) |- (b_kmeans.west);
+        \draw [arrow] (sp4.east) -- ++(0.3,0) |- ([yshift=-0.4cm]b_kmeans.west);
+        \draw [arrow] (sp5.east) -- ++(0.3,0) |- ([yshift=-0.8cm]b_kmeans.west);
+
+        % Espaço 2D para DBSCAN
+        \draw [arrow, dashed, draw=blue!70!black] (sp3.east) -- ++(0.5,0) |- (b_dbscan.west);
+
+        % Da Coluna 3 (K-Means) para a Coluna 4 (Validações)
+        \draw [arrow] (b_kmeans.east) -- ++(0.35,0) |- (b_val_int.west);
+        \draw [arrow] (b_kmeans.east) -- ++(0.35,0) |- (b_val_ext.west);
+        \draw [arrow] (b_kmeans.east) -- ++(0.35,0) |- (b_val_inf.west);
+
+    \end{tikzpicture}%
+    }
+    \caption{Fluxograma metodológico horizontal do pipeline experimental completo: da amostragem e normalização das séries temporais FipeX à comparação transversal dos cinco espaços de dados (vetoriais 1D e latentes 2D via PCA) submetidos a algoritmos de agrupamento (K-Means e DBSCAN) e validados sob critérios intrínsecos, extrínsecos e inferência causal por ANOVA bidirecional.}
+    \label{fig:pipeline_experimental}
+\end{figure}
+\end{landscape}

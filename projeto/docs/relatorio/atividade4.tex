@@ -93,6 +93,10 @@ Foram avaliadas comparativamente as seguintes representações:
 
 Para cada representação, o algoritmo K-Means foi testado na faixa $K \in \{2, 3, 4, 5, 6, 7\}$ com 10 inicializações independentes. Adicionalmente, calibrou-se o DBSCAN ($MinPts = 5$) determinando-se $\varepsilon$ a partir do joelho das curvas de $k$-distância.
 
+O fluxo integrado do protocolo experimental, detalhando a transição das séries de entrada para os espaços comparados e a etapa de validação, é sintetizado no fluxograma horizontal da Figura~\ref{fig:pipeline_experimental}.
+
+\input{pipeline_experimental.tex}
+
 \subsection{Resultados e Validação de Agrupamento}
 
 A Tabela~\ref{tab:kmeans_metrics} reporta o desempenho comparativo das métricas de Silhueta e Davies-Bouldin ao longo dos diferentes valores de $K$.

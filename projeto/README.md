@@ -258,5 +258,6 @@ output/
 ## 📚 Documentos de Apoio e Estudo
 
 * 📄 [Notas de Fundamentação Matemática (Euclidiana vs. DTW)](study/fundamentacao_matematica_distancias.md)
+* 🖼️ [Fundamentação Teórica: Transformação em Imagens 2D (GASF, GADF, MTF)](study/transformacao_imagens_2d.md)
 * 📋 [Plano de Estudos e Revisão Teórica](study/plano_de_estudos_revisao.md)
 * 📑 [Slides da Apresentação (PDF)](../slides/Caracterização%20de%20Padrões%20de%20Depreciação%20Automotiva%20sob%20a%20Transição%20Energética.pdf)
