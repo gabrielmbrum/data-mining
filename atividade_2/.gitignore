@@ -1,0 +1,14 @@
+data/
+modelos/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.venv
+tex/*.aux
+tex/*.log
+tex/*.out
+tex/*.bbl
+tex/*.blg
+refs/
+saidas_atividade2.zip
+
